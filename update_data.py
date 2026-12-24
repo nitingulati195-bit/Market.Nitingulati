@@ -1,35 +1,86 @@
 import json
+import os
+import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import pandas as pd
 import yfinance as yf
 
-# Starter list (Symbol: Industry). Add as many NSE stocks as you want!
-STOCKS = {
-    "RELIANCE": "Energy", "ONGC": "Energy", "NTPC": "Energy",
-    "TCS": "Software Services", "INFY": "Software Services", "HCLTECH": "Software Services", "PERSISTENT": "Software Services",
-    "HDFCBANK": "Banks", "ICICIBANK": "Banks", "SBIN": "Banks", "AXISBANK": "Banks",
-    "SUNPHARMA": "Pharmaceuticals", "DIVISLAB": "Pharmaceuticals", "LAURUSLABS": "Pharmaceuticals", "APLLTD": "Pharmaceuticals",
-    "HAL": "Aerospace & Defense", "BEL": "Aerospace & Defense", "DATAPATTNS": "Aerospace & Defense", "ASTRAMICRO": "Aerospace & Defense",
-    "M&M": "Auto", "TVSMOTOR": "Auto", "LUMAXTECH": "Auto Ancillaries", "RAYMOND": "Textiles", "TRENT": "Retail"
-}
-
 # Default groups highlighted in the "Strong Themes" table
-WATCHED_GROUPS = ["Aerospace & Defense", "Software Services"]
+WATCHED_GROUPS = ["Aerospace & Defense", "Information Technology Services"]
 
-tickers = [f"{s}.NS" for s in STOCKS.keys()]
-data = yf.download(tickers, period="1y", group_by="ticker", progress=False)
+# --- 1. Load symbols from stocks.txt ---
+with open("stocks.txt", "r") as f:
+    raw = f.read()
+symbols = sorted(set(s.strip().upper() for s in re.split(r"[,\s]+", raw) if s.strip()))
+print(f"Loaded {len(symbols)} symbols from stocks.txt")
 
+# --- 2. Download 1Y price data in batches ---
+all_data = {}
+batch_size = 150
+for i in range(0, len(symbols), batch_size):
+    batch = symbols[i:i + batch_size]
+    tickers = [f"{s}.NS" for s in batch]
+    try:
+        df_batch = yf.download(tickers, period="1y", group_by="ticker", progress=False, threads=True)
+        for s in batch:
+            t = f"{s}.NS"
+            if len(batch) == 1:
+                sub = df_batch.dropna(how="all")
+            elif t in df_batch.columns.get_level_values(0):
+                sub = df_batch[t].dropna(how="all")
+            else:
+                continue
+            if not sub.empty:
+                all_data[s] = sub
+    except Exception as e:
+        print(f"Batch error: {e}")
+
+# --- 3. Operator & Liquidity Filter ---
+clean_data = {}
+for sym, df in all_data.items():
+    df = df.dropna(subset=["Close", "High", "Low", "Volume"])
+    if len(df) < 70:
+        continue
+    curr_c = float(df["Close"].iloc[-1])
+    if curr_c < 20:  # Price floor: ₹20
+        continue
+    avg_turnover_20d = float((df["Close"] * df["Volume"]).tail(20).mean())
+    if avg_turnover_20d < 10_000_000:  # Min ₹1 Cr avg daily turnover
+        continue
+    circuit_days = int((df["High"].tail(30) == df["Low"].tail(30)).sum())
+    if circuit_days >= 3:  # Remove circuit-locked / operator-prone stocks
+        continue
+    clean_data[sym] = df
+
+print(f"Passed liquidity & operator filter: {len(clean_data)} of {len(symbols)} stocks")
+
+# --- 4. Auto-fetch & Cache Industries ---
+ind_file = "industries.json"
+industries = json.load(open(ind_file)) if os.path.exists(ind_file) else {}
+missing = [s for s in clean_data.keys() if s not in industries]
+
+def fetch_industry(sym):
+    try:
+        info = yf.Ticker(f"{sym}.NS").info
+        return sym, info.get("industry") or info.get("sector") or "Other"
+    except Exception:
+        return sym, "Other"
+
+if missing:
+    print(f"Fetching industries for {len(missing)} new stocks...")
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for sym, ind in ex.map(fetch_industry, missing):
+            industries[sym] = ind
+    with open(ind_file, "w") as f:
+        json.dump(industries, f, indent=2)
+
+# --- 5. Calculate Breadth & 4-Quarter RS ---
 def calc_snapshot(offset):
-    """Calculates stock metrics at `offset` trading days ago (0 = today, 5 = 5 sessions ago)."""
     rows = []
-    for sym, ind in STOCKS.items():
-        t = f"{sym}.NS"
-        if t not in data or data[t].dropna().empty:
-            continue
-        df = data[t].dropna()
+    for sym, df in clean_data.items():
         if len(df) < 70 + offset:
             continue
-
         sub = df.iloc[:-offset] if offset > 0 else df
         close, high, low = sub["Close"], sub["High"], sub["Low"]
         curr_c, curr_h, curr_l = float(close.iloc[-1]), float(high.iloc[-1]), float(low.iloc[-1])
@@ -37,23 +88,26 @@ def calc_snapshot(offset):
         ma50 = float(close.rolling(50).mean().iloc[-1])
         high_26w = float(high.tail(126).max())
 
-        # RS raw: 1-year return with last 3 months (63 days) double-weighted
+        # IBD-style 4-quarter weighted RS (40% 3M + 20% 6M + 20% 9M + 20% 12M)
         r_3m = (curr_c / float(close.iloc[-63]) - 1) if len(close) >= 63 else 0
+        r_6m = (curr_c / float(close.iloc[-126]) - 1) if len(close) >= 126 else r_3m
+        r_9m = (curr_c / float(close.iloc[-189]) - 1) if len(close) >= 189 else r_6m
         r_1y = (curr_c / float(close.iloc[0]) - 1)
+        rs_raw = (0.40 * r_3m) + (0.20 * r_6m) + (0.20 * r_9m) + (0.20 * r_1y)
 
         rows.append({
             "symbol": sym,
-            "industry": ind,
+            "industry": industries.get(sym, "Other"),
             "price": round(curr_c, 2),
             "above_50d": curr_c > ma50,
-            "near_26w": curr_c >= (0.90 * high_26w),  # within 10% of 26-week high
+            "near_26w": curr_c >= (0.90 * high_26w),
             "h1m": curr_h >= float(high.tail(21).max()),
             "l1m": curr_l <= float(low.tail(21).min()),
             "h6m": curr_h >= high_26w,
             "l6m": curr_l <= float(low.tail(126).min()),
             "h52w": curr_h >= float(high.max()),
             "l52w": curr_l <= float(low.min()),
-            "rs_raw": (2 * r_3m) + r_1y
+            "rs_raw": rs_raw
         })
 
     df_s = pd.DataFrame(rows)
@@ -64,7 +118,7 @@ def calc_snapshot(offset):
 now_df = calc_snapshot(0)
 prev_df = calc_snapshot(5)
 
-# --- Build Industry Group Rankings (Now vs 5 Sessions Ago) ---
+# --- 6. Rank Industry Groups (only industries with >= 3 stocks) ---
 def rank_groups(df):
     if df.empty:
         return pd.DataFrame()
@@ -74,8 +128,8 @@ def rank_groups(df):
         pct_26w=("near_26w", lambda x: round(x.mean() * 100)),
         median_rs=("rs", "median")
     ).reset_index()
+    g = g[g["count"] >= 3].copy()
     g["median_rs"] = g["median_rs"].round().astype(int)
-    # Composite score for ranking groups
     g["score"] = g["median_rs"] + (0.5 * g["pct_50d"]) + (0.5 * g["pct_26w"])
     g = g.sort_values("score", ascending=False).reset_index(drop=True)
     g["rank"] = g.index + 1
@@ -93,11 +147,10 @@ for _, r in g_now.iterrows():
         prev_rank = int(p["rank"])
         d_50d = int(r["pct_50d"] - p["pct_50d"])
         d_26w = int(r["pct_26w"] - p["pct_26w"])
-        d_rs = int(r["median_rs"] - p["median_rs"])
     else:
-        prev_rank, d_50d, d_26w, d_rs = int(r["rank"]), 0, 0, 0
+        prev_rank, d_50d, d_26w = int(r["rank"]), 0, 0
 
-    rank_change = prev_rank - int(r["rank"])  # positive = moved up in rank
+    rank_change = prev_rank - int(r["rank"])
     if rank_change > 0 and (d_50d >= 0 or d_26w >= 0):
         verdict = "Improving"
     elif rank_change < 0 and (d_50d <= 0 and d_26w <= 0):
@@ -127,7 +180,6 @@ for _, r in g_now.iterrows():
         "steam": steam
     })
 
-# --- Overall Market Breadth ---
 total = len(now_df)
 stocks_out = now_df.sort_values("rs", ascending=False)[["symbol", "industry", "price", "rs", "h52w"]].to_dict(orient="records") if total else []
 
