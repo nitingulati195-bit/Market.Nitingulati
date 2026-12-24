@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Breadth Ledger</title>
+  <style>
+    :root { --bg: #0f1115; --card: #14171d; --border: #252a34; --text: #e6e8ec; --muted: #8b949e; --green: #3fb950; --red: #f85149; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 960px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+    h1, h2 { margin: 0 0 6px 0; font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin-top: 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .stat { background: #0d1015; padding: 14px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+    .stat strong { font-size: 1.45rem; display: block; margin-top: 4px; }
+    .pos { color: var(--green); } .neg { color: var(--red); }
+
+    /* Strong Themes Table */
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
+    th { text-align: left; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; padding: 10px 8px; border-bottom: 1px solid var(--border); font-weight: 500; }
+    td { padding: 12px 8px; border-bottom: 1px solid #1e232c; }
+    .num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .summary-p { color: #d0d5dd; font-size: 0.96rem; margin: 10px 0; }
+    .view-box { width: 100%; box-sizing: border-box; background: #0d1015; color: #d0d5dd; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: inherit; font-size: 0.94rem; resize: vertical; min-height: 75px; }
+
+    /* Controls & Chips */
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; align-items: center; }
+    input, select, button { background: #0d1015; color: var(--text); padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+    button { background: #238636; border-color: #2ea043; cursor: pointer; font-weight: 500; }
+    button:hover { background: #2ea043; }
+    button.sec { background: #21262d; border-color: var(--border); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip { background: #1c2128; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 0.85rem; font-weight: 600; }
+    .chip span { color: var(--green); margin-left: 5px; }
+    .chip:hover { border-color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>My Breadth Ledger</h1>
+  <p class="muted mono" id="meta">Loading market data...</p>
+
+  <!-- STRONG THEMES SECTION -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h2>Strong themes</h2>
+        <p class="muted mono" style="margin-bottom:0;">Watched groups: where each ranks among all industry groups and whether it has strengthened or weakened over the last five sessions</p>
+      </div>
+      <button class="sec" id="toggle-all-btn" onclick="toggleAllThemes()">Show All Groups</button>
+    </div>
+
+    <div id="themes-summary" style="margin-top:14px;"></div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>GROUP</th>
+            <th>VERDICT</th>
+            <th class="num" id="rank-col-hdr">RANK, 5 SESSIONS AGO TO NOW</th>
+            <th class="num">ABOVE 50-DMA (PTS)</th>
+            <th class="num">NEAR 26W HIGH (PTS)</th>
+            <th class="num">MEDIAN RS</th>
+            <th class="num">STEAM CHECK</th>
+          </tr>
+        </thead>
+        <tbody id="themes-body"></tbody>
+      </table>
+    </div>
+
+    <label class="muted mono" style="display:block; margin-bottom:6px;">My view (saved automatically in your browser):</label>
+    <textarea id="my-view" class="view-box" placeholder="Write your thesis on the leading or improving themes here..."></textarea>
+  </div>
+
+  <!-- MARKET BREADTH -->
+  <div class="card">
+    <h2>Market Breadth</h2>
+    <div class="grid" id="breadth-grid"></div>
+  </div>
+
+  <!-- RS RATING -->
+  <div class="card">
+    <h2>RS Rating</h2>
+    <div class="controls">
+      <label>Min RS: <input type="number" id="min-rs" value="70" min="1" max="99" style="width:70px" /></label>
+      <select id="industry-filter"><option value="ALL">All Industries</option></select>
+      <button onclick="copyTV()">Copy for TradingView</button>
+    </div>
+    <p class="muted" id="rs-count"></p>
+    <div class="chips" id="rs-list"></div>
+  </div>
+
+  <!-- POSITION SIZER -->
+  <div class="card">
+    <h2>Position Sizer</h2>
+    <div class="grid">
+      <label>Account (₹)<br><input type="number" id="acc" value="1000000" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
+      <label>Risk (%)<br><input type="number" id="risk" value="0.5" step="0.1" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
+      <label>Entry (₹)<br><input type="number" id="entry" placeholder="500" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
+      <label>Stop-Loss (%)<br><input type="number" id="sl" value="2.5" step="0.1" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
+    </div>
+    <p id="size-out" style="margin-top:14px; font-weight:600;">Enter an entry price to calculate quantity.</p>
+  </div>
+
+  <script>
+    let allStocks = [], filtered = [], allThemes = [], showAllThemes = false;
+
+    // Load saved "My view" note
+    const viewBox = document.getElementById("my-view");
+    viewBox.value = localStorage.getItem("my_themes_view") || "My view: money is not made by buying, or staying in, the top-ranked theme. It is made when a theme from the middle of the ranking crosses into the strong ones, and that is where the large move is caught.";
+    viewBox.addEventListener("input", () => localStorage.setItem("my_themes_view", viewBox.value));
+
+    fetch("data.json")
+      .then(r => r.json())
+      .then(d => {
+        allStocks = d.stocks || [];
+        allThemes = d.themes || [];
+        document.getElementById("meta").textContent = `Updated: ${d.updated} · ${d.total_stocks} stocks tracked`;
+
+        // Breadth cards
+        const hl = d.highs_lows || {};
+        document.getElementById("breadth-grid").innerHTML = `
+          <div class="stat"><span class="muted">Above 50 DMA</span><strong>${d.pct_above_50d}%</strong></div>
+          <div class="stat"><span class="muted">1M Net H/L</span><strong class="${hl.net1m >= 0 ? 'pos' : 'neg'}">${hl.net1m}</strong><small class="muted">${hl.h1m}H / ${hl.l1m}L</small></div>
+          <div class="stat"><span class="muted">6M Net H/L</span><strong class="${hl.net6m >= 0 ? 'pos' : 'neg'}">${hl.net6m}</strong><small class="muted">${hl.h6m}H / ${hl.l6m}L</small></div>
+          <div class="stat"><span class="muted">52W Net H/L</span><strong class="${hl.net52w >= 0 ? 'pos' : 'neg'}">${hl.net52w}</strong><small class="muted">${hl.h52w}H / ${hl.l52w}L</small></div>
+        `;
+
+        // Industry dropdown
+        const inds = [...new Set(allStocks.map(s => s.industry))].sort();
+        const sel = document.getElementById("industry-filter");
+        inds.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); });
+
+        renderThemes();
+        renderRS();
+      });
+
+    function fmtDiff(n) {
+      const cls = n > 0 ? "pos" : (n < 0 ? "neg" : "muted");
+      const sign = n > 0 ? "+" : "";
+      return `<span class="${cls}">${sign}${n}</span>`;
+    }
+
+    function toggleAllThemes() {
+      showAllThemes = !showAllThemes;
+      document.getElementById("toggle-all-btn").textContent = showAllThemes ? "Show Watched Only" : "Show All Groups";
+      renderThemes();
+    }
+
+    function renderThemes() {
+      const list = showAllThemes ? allThemes : allThemes.filter(t => t.watched);
+      if (allThemes.length) {
+        document.getElementById("rank-col-hdr").textContent = `RANK OF ${allThemes[0].total_groups}, 5 SESSIONS AGO TO NOW`;
+      }
+
+      // Auto-generated summary paragraphs for watched groups
+      const watched = allThemes.filter(t => t.watched);
+      document.getElementById("themes-summary").innerHTML = watched.map(t => {
+        const move = t.rank_prev - t.rank_now;
+        const moveTxt = move > 0 ? `up ${move} places from ${t.rank_prev}` : (move < 0 ? `down ${Math.abs(move)} places from ${t.rank_prev}` : `unchanged from five sessions ago`);
+        return `<p class="summary-p"><strong>${t.group}</strong> ranks ${t.rank_now} of ${t.total_groups} industry groups (${moveTxt}), and its verdict is <strong>${t.verdict}</strong>. ${t.above_50d}% of its stocks are above their 50-DMA (${t.above_50d_diff >= 0 ? '+' : ''}${t.above_50d_diff} pts) and ${t.near_26w}% are near a 26-week high (${t.near_26w_diff >= 0 ? '+' : ''}${t.near_26w_diff} pts), with a median RS of ${t.median_rs}. Steam check: ${t.steam}.</p>`;
+      }).join("");
+
+      // Table rows
+      document.getElementById("themes-body").innerHTML = list.map(t => {
+        const vCls = t.verdict === "Improving" ? "pos" : (t.verdict === "Weakening" ? "neg" : "muted");
+        const rCls = t.rank_now < t.rank_prev ? "pos" : (t.rank_now > t.rank_prev ? "neg" : "");
+        const sCls = t.steam === "Fading" ? "neg" : "pos";
+        return `
+          <tr>
+            <td><strong>${t.group}</strong></td>
+            <td class="${vCls}">${t.verdict}</td>
+            <td class="num ${rCls}">${t.rank_prev} → ${t.rank_now}</td>
+            <td class="num">${t.above_50d}% ${fmtDiff(t.above_50d_diff)}</td>
+            <td class="num">${t.near_26w}% ${fmtDiff(t.near_26w_diff)}</td>
+            <td class="num">${t.median_rs}</td>
+            <td class="num ${sCls}">${t.steam}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("min-rs").addEventListener("input", renderRS);
+    document.getElementById("industry-filter").addEventListener("change", renderRS);
+
+    function renderRS() {
+      const minRS = Number(document.getElementById("min-rs").value) || 0;
+      const ind = document.getElementById("industry-filter").value;
+      filtered = allStocks.filter(s => s.rs >= minRS && (ind === "ALL" || s.industry === ind));
+
+      document.getElementById("rs-count").textContent = `${filtered.length} of ${allStocks.length} stocks match`;
+      document.getElementById("rs-list").innerHTML = filtered.map(s =>
+        `<a class="chip" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>${s.rs}</span></a>`
+      ).join("");
+    }
+
+    function copyTV() {
+      navigator.clipboard.writeText(filtered.map(s => `NSE:${s.symbol}`).join(","));
+      alert(`Copied ${filtered.length} stocks for TradingView!`);
+    }
+
+    function calcSize() {
+      const acc = Number(document.getElementById("acc").value);
+      const riskPct = Number(document.getElementById("risk").value);
+      const entry = Number(document.getElementById("entry").value);
+      const slPct = Number(document.getElementById("sl").value);
+      if (!entry || !slPct || !acc) return;
+      const riskAmt = acc * (riskPct / 100);
+      const slPrice = entry * (1 - slPct / 100);
+      const qty = Math.floor(riskAmt / (entry - slPrice));
+      document.getElementById("size-out").textContent =
+        `Buy ${qty} shares · Stop-Loss: ₹${slPrice.toFixed(2)} · Risk: ₹${riskAmt.toFixed(0)} · Capital: ₹${(qty * entry).toLocaleString("en-IN")}`;
+    }
+  </script>
+</body>
+</html>
