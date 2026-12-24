@@ -3,214 +3,354 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Breadth Ledger</title>
+  <title>Market Breadth & Screener · Nitin Gulati</title>
   <style>
-    :root { --bg: #0f1115; --card: #14171d; --border: #252a34; --text: #e6e8ec; --muted: #8b949e; --green: #3fb950; --red: #f85149; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 960px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
-    h1, h2 { margin: 0 0 6px 0; font-weight: 600; }
+    :root { --bg: #0d1117; --card: #161b22; --border: #262c36; --text: #e6edf3; --muted: #8b949e; --green: #2ea043; --teal: #2dd4bf; --red: #f85149; --accent: #58a6ff; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.5; }
+    nav { position: sticky; top: 0; z-index: 50; background: rgba(13,17,23,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; font-size: 0.85rem; }
+    nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    nav a:hover { color: var(--text); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { margin: 0 0 4px; font-size: 1.65rem; }
+    h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 600; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .muted { color: var(--muted); font-size: 0.9rem; margin-top: 0; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 22px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .stat { background: #0d1015; padding: 14px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
-    .stat strong { font-size: 1.45rem; display: block; margin-top: 4px; }
-    .pos { color: var(--green); } .neg { color: var(--red); }
+    .muted { color: var(--muted); font-size: 0.88rem; margin-top: 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 22px; scroll-margin-top: 60px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stat { background: #0d1117; padding: 14px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+    .stat strong { font-size: 1.5rem; display: block; margin-top: 4px; }
+    .pos { color: var(--teal); } .neg { color: var(--red); }
 
-    /* Strong Themes Table */
-    table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.92rem; }
-    th { text-align: left; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.04em; padding: 10px 8px; border-bottom: 1px solid var(--border); font-weight: 500; }
-    td { padding: 12px 8px; border-bottom: 1px solid #1e232c; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+    th { text-align: left; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.04em; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 8px; border-bottom: 1px solid #21262d; }
     .num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .summary-p { color: #d0d5dd; font-size: 0.96rem; margin: 10px 0; }
-    .view-box { width: 100%; box-sizing: border-box; background: #0d1015; color: #d0d5dd; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: inherit; font-size: 0.94rem; resize: vertical; min-height: 75px; }
 
-    /* Controls & Chips */
     .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; align-items: center; }
-    input, select, button { background: #0d1015; color: var(--text); padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
-    button { background: #238636; border-color: #2ea043; cursor: pointer; font-weight: 500; }
-    button:hover { background: #2ea043; }
-    button.sec { background: #21262d; border-color: var(--border); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .chip { background: #1c2128; border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 0.85rem; font-weight: 600; }
-    .chip span { color: var(--green); margin-left: 5px; }
-    .chip:hover { border-color: var(--muted); }
+    input, select, button { background: #0d1117; color: var(--text); padding: 7px 11px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.86rem; }
+    button { background: var(--green); border-color: #3fb950; cursor: pointer; font-weight: 500; }
+    button:hover { opacity: 0.9; }
+    button.sec { background: #21262d; border-color: var(--border); color: var(--text); }
+    button.sec:hover { border-color: var(--muted); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+    .chip { background: #0d1117; border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; text-decoration: none; color: var(--text); font-size: 0.82rem; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+    .chip span { color: var(--teal); font-family: ui-monospace, monospace; font-weight: 500; }
+    .chip small { color: var(--muted); font-weight: 400; }
+    .chip:hover { border-color: var(--accent); }
+
+    .bar-row { display: grid; grid-template-columns: 200px 1fr 90px; gap: 10px; align-items: center; margin: 7px 0; font-size: 0.84rem; }
+    .bar-track { background: #0d1117; height: 14px; border-radius: 4px; position: relative; overflow: hidden; border: 1px solid #21262d; }
+    .bar-1m { background: rgba(45,212,191,0.28); height: 100%; position: absolute; left: 0; top: 0; }
+    .bar-3m { background: var(--teal); height: 100%; position: absolute; left: 0; top: 0; }
+    .view-box { width: 100%; background: #0d1117; color: #d0d5dd; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 0.9rem; min-height: 65px; }
   </style>
 </head>
 <body>
-  <h1>My Breadth Ledger</h1>
-  <p class="muted mono" id="meta">Loading market data...</p>
+  <nav>
+    <strong style="color:var(--text);">Breadth Ledger</strong>
+    <a href="#sec-read">Market Read</a>
+    <a href="#sec-themes">Strong Themes</a>
+    <a href="#sec-emerging">Emerging Leaders</a>
+    <a href="#sec-cluster">Highs Cluster</a>
+    <a href="#sec-mom">Broad Momentum</a>
+    <a href="#sec-52w">52W Highs</a>
+    <a href="#sec-rs">RS Rating</a>
+    <a href="#sec-size">Position Sizer</a>
+  </nav>
 
-  <!-- STRONG THEMES SECTION -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div>
-        <h2>Strong themes</h2>
-        <p class="muted mono" style="margin-bottom:0;">Watched groups: where each ranks among all industry groups and whether it has strengthened or weakened over the last five sessions</p>
+  <div class="wrap">
+    <h1>Market Breadth & Screener</h1>
+    <p class="muted mono" id="meta">Loading market data...</p>
+
+    <!-- 1. MARKET READ -->
+    <div class="card" id="sec-read">
+      <h2>Market Read & Fresh Highs vs Lows</h2>
+      <div class="grid" id="breadth-grid"></div>
+    </div>
+
+    <!-- 2. STRONG THEMES -->
+    <div class="card" id="sec-themes">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2>Strong Themes</h2>
+          <p class="muted mono" style="margin-bottom:0;">Industry group ranks (5 sessions ago → now), 50-DMA breadth, 26W highs & Steam Check</p>
+        </div>
+        <button class="sec" id="toggle-all-btn" onclick="toggleAllThemes()">Show All Groups</button>
       </div>
-      <button class="sec" id="toggle-all-btn" onclick="toggleAllThemes()">Show All Groups</button>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>GROUP</th><th>VERDICT</th><th class="num" id="rank-hdr">RANK (5D → NOW)</th>
+              <th class="num">ABOVE 50-DMA</th><th class="num">NEAR 26W HIGH</th><th class="num">MEDIAN RS</th><th class="num">STEAM</th>
+            </tr>
+          </thead>
+          <tbody id="themes-body"></tbody>
+        </table>
+      </div>
+      <textarea id="my-view" class="view-box" placeholder="Write your thesis on leading/improving themes here..."></textarea>
     </div>
 
-    <div id="themes-summary" style="margin-top:14px;"></div>
-
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>GROUP</th>
-            <th>VERDICT</th>
-            <th class="num" id="rank-col-hdr">RANK, 5 SESSIONS AGO TO NOW</th>
-            <th class="num">ABOVE 50-DMA (PTS)</th>
-            <th class="num">NEAR 26W HIGH (PTS)</th>
-            <th class="num">MEDIAN RS</th>
-            <th class="num">STEAM CHECK</th>
-          </tr>
-        </thead>
-        <tbody id="themes-body"></tbody>
-      </table>
+    <!-- 3. EMERGING LEADERS (STRONG THEME + HIGH ADR + LIQUIDITY + MEDIOCRE RS) -->
+    <div class="card" id="sec-emerging">
+      <h2>Emerging Leaders (Strong Theme + High ADR + Mid RS)</h2>
+      <p class="muted">Liquid, high-ADR stocks inside strong or improving themes with a mediocre RS rating (room to move to 90+).</p>
+      <div class="controls">
+        <select id="em-theme">
+          <option value="top10">Top 10 Ranked Themes</option>
+          <option value="top15" selected>Top 15 Ranked Themes</option>
+          <option value="improving">Improving Themes Only</option>
+          <option value="all">All Themes</option>
+        </select>
+        <label>ADR ≥ <input type="number" id="em-adr" value="4" step="0.5" min="0" style="width:60px" />%</label>
+        <label>Liq ≥ ₹<input type="number" id="em-liq" value="5" step="1" min="0" style="width:60px" />Cr</label>
+        <label>RS <input type="number" id="em-rs-min" value="40" min="1" max="99" style="width:58px" /> to <input type="number" id="em-rs-max" value="75" min="1" max="99" style="width:58px" /></label>
+        <button onclick="copyList(emFiltered)">Copy for TradingView</button>
+        <button class="sec" onclick="downloadCSV(emFiltered, 'emerging_leaders.csv')">⬇ CSV</button>
+      </div>
+      <p class="muted" id="em-count"></p>
+      <div class="chips" id="em-list"></div>
     </div>
 
-    <label class="muted mono" style="display:block; margin-bottom:6px;">My view (saved automatically in your browser):</label>
-    <textarea id="my-view" class="view-box" placeholder="Write your thesis on the leading or improving themes here..."></textarea>
-  </div>
-
-  <!-- MARKET BREADTH -->
-  <div class="card">
-    <h2>Market Breadth</h2>
-    <div class="grid" id="breadth-grid"></div>
-  </div>
-
-  <!-- RS RATING -->
-  <div class="card">
-    <h2>RS Rating</h2>
-    <div class="controls">
-      <label>Min RS: <input type="number" id="min-rs" value="70" min="1" max="99" style="width:70px" /></label>
-      <select id="industry-filter"><option value="ALL">All Industries</option></select>
-      <button onclick="copyTV()">Copy for TradingView</button>
+    <!-- 4. WHERE FRESH HIGHS CLUSTER -->
+    <div class="card" id="sec-cluster">
+      <h2>Where Fresh Highs Cluster</h2>
+      <p class="muted">Top industries by % of stocks at a 3-month high (bright bar) vs 1-month high (pale bar).</p>
+      <div id="cluster-bars"></div>
     </div>
-    <p class="muted" id="rs-count"></p>
-    <div class="chips" id="rs-list"></div>
-  </div>
 
-  <!-- POSITION SIZER -->
-  <div class="card">
-    <h2>Position Sizer</h2>
-    <div class="grid">
-      <label>Account (₹)<br><input type="number" id="acc" value="1000000" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
-      <label>Risk (%)<br><input type="number" id="risk" value="0.5" step="0.1" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
-      <label>Entry (₹)<br><input type="number" id="entry" placeholder="500" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
-      <label>Stop-Loss (%)<br><input type="number" id="sl" value="2.5" step="0.1" oninput="calcSize()" style="width:100%;box-sizing:border-box;" /></label>
+    <!-- 5. BROAD MOMENTUM SCREENER -->
+    <div class="card" id="sec-mom">
+      <h2>Broad Momentum Screener</h2>
+      <p class="muted">Find stocks up at least X% over the last N trading days.</p>
+      <div class="controls">
+        <select id="mom-ind"><option value="ALL">All Industries</option></select>
+        <label>Gain ≥ <input type="number" id="mom-gain" value="20" style="width:65px" />%</label>
+        <label>Over last
+          <select id="mom-days">
+            <option value="5">5 days</option><option value="10">10 days</option>
+            <option value="20">20 days</option><option value="63">63 days (3M)</option>
+            <option value="90" selected>90 days</option><option value="126">126 days (6M)</option>
+            <option value="252">252 days (1Y)</option>
+          </select>
+        </label>
+        <button onclick="copyList(momFiltered)">Copy for TradingView</button>
+        <button class="sec" onclick="downloadCSV(momFiltered, 'broad_momentum.csv')">⬇ CSV</button>
+      </div>
+      <p class="muted" id="mom-count"></p>
+      <div class="chips" id="mom-list"></div>
     </div>
-    <p id="size-out" style="margin-top:14px; font-weight:600;">Enter an entry price to calculate quantity.</p>
+
+    <!-- 6. 52-WEEK HIGHS & NEAR HIGHS SCREENER -->
+    <div class="card" id="sec-52w">
+      <h2>52-Week Highs & Proximity Screener</h2>
+      <p class="muted">Stocks at fresh highs today or sitting close to their 52-week high.</p>
+      <div class="controls">
+        <select id="h52-mode">
+          <option value="h52w">New 52-week highs today</option>
+          <option value="h6m">New 6-month highs today</option>
+          <option value="h1m">New 1-month highs today</option>
+          <option value="near" selected>Within % of 52-week high</option>
+        </select>
+        <label id="h52-pct-wrap">Within <input type="number" id="h52-pct" value="5" min="0.5" max="30" step="0.5" style="width:65px" />%</label>
+        <select id="h52-ind"><option value="ALL">All Industries</option></select>
+        <button onclick="copyList(h52Filtered)">Copy for TradingView</button>
+        <button class="sec" onclick="downloadCSV(h52Filtered, '52w_highs.csv')">⬇ CSV</button>
+      </div>
+      <p class="muted" id="h52-count"></p>
+      <div class="chips" id="h52-list"></div>
+    </div>
+
+    <!-- 7. RS RATING SCREENER -->
+    <div class="card" id="sec-rs">
+      <h2>RS Rating Screener (1–99)</h2>
+      <p class="muted">4-quarter weighted relative strength (last 3 months weighted 40%).</p>
+      <div class="controls">
+        <label>Min RS: <input type="number" id="min-rs" value="80" min="1" max="99" style="width:65px" /></label>
+        <select id="rs-ind"><option value="ALL">All Industries</option></select>
+        <button onclick="copyList(rsFiltered)">Copy for TradingView</button>
+        <button class="sec" onclick="downloadCSV(rsFiltered, 'rs_rating.csv')">⬇ CSV</button>
+      </div>
+      <p class="muted" id="rs-count"></p>
+      <div class="chips" id="rs-list"></div>
+    </div>
+
+    <!-- 8. POSITION SIZER -->
+    <div class="card" id="sec-size">
+      <h2>Position Sizer</h2>
+      <div class="controls">
+        <select id="dir" onchange="calcSize()"><option value="long">Long</option><option value="short">Short</option></select>
+        <button class="sec" onclick="setSL(1)">1% SL</button>
+        <button class="sec" onclick="setSL(2)">2% SL</button>
+        <button class="sec" onclick="setSL(3)">3% SL</button>
+        <button class="sec" onclick="setSL(5)">5% SL</button>
+      </div>
+      <div class="grid">
+        <label>Account (₹)<br><input type="number" id="acc" value="1000000" oninput="calcSize()" style="width:100%" /></label>
+        <label>Risk (%)<br><input type="number" id="risk" value="0.5" step="0.1" oninput="calcSize()" style="width:100%" /></label>
+        <label>Entry (₹)<br><input type="number" id="entry" placeholder="500" oninput="calcSize()" style="width:100%" /></label>
+        <label>Stop-Loss (%)<br><input type="number" id="sl" value="2.5" step="0.1" oninput="calcSize()" style="width:100%" /></label>
+      </div>
+      <p id="size-out" class="mono" style="margin-top:14px; font-weight:600; color:var(--teal);">Enter an entry price to calculate quantity.</p>
+    </div>
   </div>
 
   <script>
-    let allStocks = [], filtered = [], allThemes = [], showAllThemes = false;
+    let allStocks = [], allThemes = [], themeMap = {}, showAllThemes = false;
+    let emFiltered = [], momFiltered = [], h52Filtered = [], rsFiltered = [];
 
-    // Load saved "My view" note
     const viewBox = document.getElementById("my-view");
-    viewBox.value = localStorage.getItem("my_themes_view") || "My view: money is not made by buying, or staying in, the top-ranked theme. It is made when a theme from the middle of the ranking crosses into the strong ones, and that is where the large move is caught.";
+    viewBox.value = localStorage.getItem("my_themes_view") || "My view: money is made when a theme from the middle of the ranking crosses into the strong ones.";
     viewBox.addEventListener("input", () => localStorage.setItem("my_themes_view", viewBox.value));
 
-    fetch("data.json")
+    fetch("data.json?t=" + Date.now())
       .then(r => r.json())
       .then(d => {
         allStocks = d.stocks || [];
         allThemes = d.themes || [];
-        document.getElementById("meta").textContent = `Updated: ${d.updated} · ${d.total_stocks} stocks tracked`;
+        themeMap = {};
+        allThemes.forEach(t => { themeMap[t.group] = t; });
 
-        // Breadth cards
+        document.getElementById("meta").textContent = `Updated: ${d.updated} · ${d.total_stocks} liquid NSE stocks tracked`;
+
         const hl = d.highs_lows || {};
+        const read = d.pct_above_50d >= 55 ? "Broad Strength" : (d.pct_above_50d <= 45 ? "Broad Weakness" : "Mixed");
         document.getElementById("breadth-grid").innerHTML = `
-          <div class="stat"><span class="muted">Above 50 DMA</span><strong>${d.pct_above_50d}%</strong></div>
+          <div class="stat"><span class="muted">Market Read</span><strong class="${d.pct_above_50d >= 50 ? 'pos' : 'neg'}">${read}</strong><small class="muted">${d.pct_above_50d}% > 50-DMA</small></div>
           <div class="stat"><span class="muted">1M Net H/L</span><strong class="${hl.net1m >= 0 ? 'pos' : 'neg'}">${hl.net1m}</strong><small class="muted">${hl.h1m}H / ${hl.l1m}L</small></div>
           <div class="stat"><span class="muted">6M Net H/L</span><strong class="${hl.net6m >= 0 ? 'pos' : 'neg'}">${hl.net6m}</strong><small class="muted">${hl.h6m}H / ${hl.l6m}L</small></div>
           <div class="stat"><span class="muted">52W Net H/L</span><strong class="${hl.net52w >= 0 ? 'pos' : 'neg'}">${hl.net52w}</strong><small class="muted">${hl.h52w}H / ${hl.l52w}L</small></div>
         `;
 
-        // Industry dropdown
         const inds = [...new Set(allStocks.map(s => s.industry))].sort();
-        const sel = document.getElementById("industry-filter");
-        inds.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); });
+        ["mom-ind", "h52-ind", "rs-ind"].forEach(id => {
+          const sel = document.getElementById(id);
+          inds.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); });
+        });
 
         renderThemes();
+        renderEmerging();
+        renderClusters();
+        renderMomentum();
+        render52W();
         renderRS();
       });
 
-    function fmtDiff(n) {
-      const cls = n > 0 ? "pos" : (n < 0 ? "neg" : "muted");
-      const sign = n > 0 ? "+" : "";
-      return `<span class="${cls}">${sign}${n}</span>`;
-    }
-
-    function toggleAllThemes() {
-      showAllThemes = !showAllThemes;
-      document.getElementById("toggle-all-btn").textContent = showAllThemes ? "Show Watched Only" : "Show All Groups";
-      renderThemes();
-    }
+    function fmtDiff(n) { return `<span class="${n > 0 ? 'pos' : (n < 0 ? 'neg' : 'muted')}">${n > 0 ? '+' : ''}${n}</span>`; }
+    function toggleAllThemes() { showAllThemes = !showAllThemes; document.getElementById("toggle-all-btn").textContent = showAllThemes ? "Show Watched Only" : "Show All Groups"; renderThemes(); }
 
     function renderThemes() {
-      const list = showAllThemes ? allThemes : allThemes.filter(t => t.watched);
-      if (allThemes.length) {
-        document.getElementById("rank-col-hdr").textContent = `RANK OF ${allThemes[0].total_groups}, 5 SESSIONS AGO TO NOW`;
-      }
-
-      // Auto-generated summary paragraphs for watched groups
-      const watched = allThemes.filter(t => t.watched);
-      document.getElementById("themes-summary").innerHTML = watched.map(t => {
-        const move = t.rank_prev - t.rank_now;
-        const moveTxt = move > 0 ? `up ${move} places from ${t.rank_prev}` : (move < 0 ? `down ${Math.abs(move)} places from ${t.rank_prev}` : `unchanged from five sessions ago`);
-        return `<p class="summary-p"><strong>${t.group}</strong> ranks ${t.rank_now} of ${t.total_groups} industry groups (${moveTxt}), and its verdict is <strong>${t.verdict}</strong>. ${t.above_50d}% of its stocks are above their 50-DMA (${t.above_50d_diff >= 0 ? '+' : ''}${t.above_50d_diff} pts) and ${t.near_26w}% are near a 26-week high (${t.near_26w_diff >= 0 ? '+' : ''}${t.near_26w_diff} pts), with a median RS of ${t.median_rs}. Steam check: ${t.steam}.</p>`;
-      }).join("");
-
-      // Table rows
-      document.getElementById("themes-body").innerHTML = list.map(t => {
-        const vCls = t.verdict === "Improving" ? "pos" : (t.verdict === "Weakening" ? "neg" : "muted");
-        const rCls = t.rank_now < t.rank_prev ? "pos" : (t.rank_now > t.rank_prev ? "neg" : "");
-        const sCls = t.steam === "Fading" ? "neg" : "pos";
-        return `
-          <tr>
-            <td><strong>${t.group}</strong></td>
-            <td class="${vCls}">${t.verdict}</td>
-            <td class="num ${rCls}">${t.rank_prev} → ${t.rank_now}</td>
-            <td class="num">${t.above_50d}% ${fmtDiff(t.above_50d_diff)}</td>
-            <td class="num">${t.near_26w}% ${fmtDiff(t.near_26w_diff)}</td>
-            <td class="num">${t.median_rs}</td>
-            <td class="num ${sCls}">${t.steam}</td>
-          </tr>
-        `;
-      }).join("");
+      let list = showAllThemes ? allThemes : allThemes.filter(t => t.watched);
+      if (!list.length) list = allThemes.slice(0, 10);
+      if (allThemes.length) document.getElementById("rank-hdr").textContent = `RANK OF ${allThemes[0].total_groups} (5D → NOW)`;
+      document.getElementById("themes-body").innerHTML = list.map(t => `
+        <tr>
+          <td><strong>${t.group}</strong> <span class="muted">(${t.count})</span></td>
+          <td class="${t.verdict === 'Improving' ? 'pos' : (t.verdict === 'Weakening' ? 'neg' : 'muted')}">${t.verdict}</td>
+          <td class="num ${t.rank_now < t.rank_prev ? 'pos' : (t.rank_now > t.rank_prev ? 'neg' : '')}">${t.rank_prev} → ${t.rank_now}</td>
+          <td class="num">${t.above_50d}% ${fmtDiff(t.above_50d_diff)}</td>
+          <td class="num">${t.near_26w}% ${fmtDiff(t.near_26w_diff)}</td>
+          <td class="num">${t.median_rs}</td>
+          <td class="num ${t.steam === 'Fading' ? 'neg' : 'pos'}">${t.steam}</td>
+        </tr>`).join("");
     }
 
-    document.getElementById("min-rs").addEventListener("input", renderRS);
-    document.getElementById("industry-filter").addEventListener("change", renderRS);
+    function renderEmerging() {
+      const mode = document.getElementById("em-theme").value;
+      const minAdr = Number(document.getElementById("em-adr").value) || 0;
+      const minLiq = Number(document.getElementById("em-liq").value) || 0;
+      const minRS = Number(document.getElementById("em-rs-min").value) || 0;
+      const maxRS = Number(document.getElementById("em-rs-max").value) || 99;
 
-    function renderRS() {
-      const minRS = Number(document.getElementById("min-rs").value) || 0;
-      const ind = document.getElementById("industry-filter").value;
-      filtered = allStocks.filter(s => s.rs >= minRS && (ind === "ALL" || s.industry === ind));
+      emFiltered = allStocks.filter(s => {
+        const t = themeMap[s.industry];
+        if (mode === "top10" && (!t || t.rank_now > 10)) return false;
+        if (mode === "top15" && (!t || t.rank_now > 15)) return false;
+        if (mode === "improving" && (!t || t.verdict !== "Improving")) return false;
+        return (s.adr || 0) >= minAdr && (s.turnover_cr || 0) >= minLiq && s.rs >= minRS && s.rs <= maxRS;
+      }).sort((a, b) => (b.adr || 0) - (a.adr || 0));
 
-      document.getElementById("rs-count").textContent = `${filtered.length} of ${allStocks.length} stocks match`;
-      document.getElementById("rs-list").innerHTML = filtered.map(s =>
-        `<a class="chip" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>${s.rs}</span></a>`
+      document.getElementById("em-count").textContent = `${emFiltered.length} stocks match (sorted by highest ADR%)`;
+      document.getElementById("em-list").innerHTML = emFiltered.map(s =>
+        `<a class="chip" target="_blank" title="${s.industry} · ₹${s.turnover_cr} Cr avg turnover" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>ADR ${s.adr}%</span> <small>RS ${s.rs}</small></a>`
       ).join("");
     }
 
-    function copyTV() {
-      navigator.clipboard.writeText(filtered.map(s => `NSE:${s.symbol}`).join(","));
-      alert(`Copied ${filtered.length} stocks for TradingView!`);
+    function renderClusters() {
+      const top = [...allThemes].sort((a, b) => (b.pct_3m_h - a.pct_3m_h) || (b.pct_1m_h - a.pct_1m_h)).slice(0, 12);
+      document.getElementById("cluster-bars").innerHTML = top.map(t => `
+        <div class="bar-row">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${t.group}">${t.group}</div>
+          <div class="bar-track"><div class="bar-1m" style="width:${t.pct_1m_h}%"></div><div class="bar-3m" style="width:${t.pct_3m_h}%"></div></div>
+          <div class="num muted">${t.pct_3m_h}% / ${t.pct_1m_h}%</div>
+        </div>`).join("");
     }
 
+    function renderMomentum() {
+      const ind = document.getElementById("mom-ind").value;
+      const gain = Number(document.getElementById("mom-gain").value) || 0;
+      const days = document.getElementById("mom-days").value;
+      momFiltered = allStocks.filter(s => (ind === "ALL" || s.industry === ind) && s.ret && s.ret[days] >= gain)
+                             .sort((a, b) => b.ret[days] - a.ret[days]);
+      document.getElementById("mom-count").textContent = `${momFiltered.length} stocks gained ≥ ${gain}% in ${days} days`;
+      document.getElementById("mom-list").innerHTML = momFiltered.map(s =>
+        `<a class="chip" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>+${s.ret[days]}%</span></a>`).join("");
+    }
+
+    function render52W() {
+      const mode = document.getElementById("h52-mode").value;
+      const pct = Number(document.getElementById("h52-pct").value) || 5;
+      const ind = document.getElementById("h52-ind").value;
+      document.getElementById("h52-pct-wrap").style.display = mode === "near" ? "inline" : "none";
+      h52Filtered = allStocks.filter(s => {
+        if (ind !== "ALL" && s.industry !== ind) return false;
+        if (mode === "near") return s.pct_from_52w <= pct;
+        return s[mode] === true;
+      }).sort((a, b) => a.pct_from_52w - b.pct_from_52w);
+      document.getElementById("h52-count").textContent = `${h52Filtered.length} stocks match`;
+      document.getElementById("h52-list").innerHTML = h52Filtered.map(s =>
+        `<a class="chip" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>-${s.pct_from_52w}%</span></a>`).join("");
+    }
+
+    function renderRS() {
+      const minRS = Number(document.getElementById("min-rs").value) || 0;
+      const ind = document.getElementById("rs-ind").value;
+      rsFiltered = allStocks.filter(s => s.rs >= minRS && (ind === "ALL" || s.industry === ind));
+      document.getElementById("rs-count").textContent = `${rsFiltered.length} of ${allStocks.length} stocks match`;
+      document.getElementById("rs-list").innerHTML = rsFiltered.map(s =>
+        `<a class="chip" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}">${s.symbol} <span>${s.rs}</span></a>`).join("");
+    }
+
+    ["em-theme", "em-adr", "em-liq", "em-rs-min", "em-rs-max"].forEach(id => document.getElementById(id).addEventListener("input", renderEmerging));
+    ["mom-ind", "mom-gain", "mom-days"].forEach(id => document.getElementById(id).addEventListener("input", renderMomentum));
+    ["h52-mode", "h52-pct", "h52-ind"].forEach(id => document.getElementById(id).addEventListener("input", render52W));
+    ["min-rs", "rs-ind"].forEach(id => document.getElementById(id).addEventListener("input", renderRS));
+
+    function copyList(arr) {
+      navigator.clipboard.writeText(arr.map(s => `NSE:${s.symbol}`).join(","));
+      alert(`Copied ${arr.length} stocks for TradingView!`);
+    }
+
+    function downloadCSV(arr, filename) {
+      const csv = "Symbol,Industry,Price,ADR%,Turnover(Cr),RS,%From52W\n" + arr.map(s => `${s.symbol},"${s.industry}",${s.price},${s.adr || ''},${s.turnover_cr || ''},${s.rs},${s.pct_from_52w}`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = filename; a.click();
+    }
+
+    function setSL(v) { document.getElementById("sl").value = v; calcSize(); }
     function calcSize() {
-      const acc = Number(document.getElementById("acc").value);
-      const riskPct = Number(document.getElementById("risk").value);
-      const entry = Number(document.getElementById("entry").value);
-      const slPct = Number(document.getElementById("sl").value);
+      const dir = document.getElementById("dir").value;
+      const acc = Number(document.getElementById("acc").value), riskPct = Number(document.getElementById("risk").value);
+      const entry = Number(document.getElementById("entry").value), slPct = Number(document.getElementById("sl").value);
       if (!entry || !slPct || !acc) return;
       const riskAmt = acc * (riskPct / 100);
-      const slPrice = entry * (1 - slPct / 100);
-      const qty = Math.floor(riskAmt / (entry - slPrice));
+      const slPrice = dir === "long" ? entry * (1 - slPct / 100) : entry * (1 + slPct / 100);
+      const qty = Math.floor(riskAmt / Math.abs(entry - slPrice));
       document.getElementById("size-out").textContent =
-        `Buy ${qty} shares · Stop-Loss: ₹${slPrice.toFixed(2)} · Risk: ₹${riskAmt.toFixed(0)} · Capital: ₹${(qty * entry).toLocaleString("en-IN")}`;
+        `${dir.toUpperCase()} ${qty} shares · SL: ₹${slPrice.toFixed(2)} · Risk: ₹${riskAmt.toFixed(0)} · Capital: ₹${(qty * entry).toLocaleString("en-IN")}`;
     }
   </script>
 </body>
