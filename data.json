@@ -1,0 +1,307 @@
+{
+  "updated": "24 Dec 26 \u00b7 05:22 UTC",
+  "total_stocks": 23,
+  "pct_above_50d": 70,
+  "highs_lows": {
+    "h1m": 5,
+    "l1m": 0,
+    "net1m": 5,
+    "h6m": 4,
+    "l6m": 0,
+    "net6m": 4,
+    "h52w": 4,
+    "l52w": 0,
+    "net52w": 4
+  },
+  "themes": [
+    {
+      "group": "Pharmaceuticals",
+      "watched": false,
+      "verdict": "Mixed",
+      "rank_now": 1,
+      "rank_prev": 1,
+      "total_groups": 9,
+      "above_50d": 100,
+      "above_50d_diff": 0,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 86,
+      "steam": "Holding"
+    },
+    {
+      "group": "Aerospace & Defense",
+      "watched": true,
+      "verdict": "Improving",
+      "rank_now": 2,
+      "rank_prev": 3,
+      "total_groups": 9,
+      "above_50d": 100,
+      "above_50d_diff": 0,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 76,
+      "steam": "Holding"
+    },
+    {
+      "group": "Auto Ancillaries",
+      "watched": false,
+      "verdict": "Weakening",
+      "rank_now": 3,
+      "rank_prev": 2,
+      "total_groups": 9,
+      "above_50d": 100,
+      "above_50d_diff": 0,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 73,
+      "steam": "Holding"
+    },
+    {
+      "group": "Banks",
+      "watched": false,
+      "verdict": "Mixed",
+      "rank_now": 4,
+      "rank_prev": 4,
+      "total_groups": 9,
+      "above_50d": 100,
+      "above_50d_diff": 0,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 54,
+      "steam": "Holding"
+    },
+    {
+      "group": "Retail",
+      "watched": false,
+      "verdict": "Improving",
+      "rank_now": 5,
+      "rank_prev": 6,
+      "total_groups": 9,
+      "above_50d": 100,
+      "above_50d_diff": 0,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 22,
+      "steam": "Holding"
+    },
+    {
+      "group": "Auto",
+      "watched": false,
+      "verdict": "Weakening",
+      "rank_now": 6,
+      "rank_prev": 5,
+      "total_groups": 9,
+      "above_50d": 50,
+      "above_50d_diff": -50,
+      "near_26w": 100,
+      "near_26w_diff": 0,
+      "median_rs": 46,
+      "steam": "Holding"
+    },
+    {
+      "group": "Textiles",
+      "watched": false,
+      "verdict": "Mixed",
+      "rank_now": 7,
+      "rank_prev": 7,
+      "total_groups": 9,
+      "above_50d": 0,
+      "above_50d_diff": 0,
+      "near_26w": 0,
+      "near_26w_diff": 0,
+      "median_rs": 90,
+      "steam": "Holding"
+    },
+    {
+      "group": "Software Services",
+      "watched": true,
+      "verdict": "Mixed",
+      "rank_now": 8,
+      "rank_prev": 8,
+      "total_groups": 9,
+      "above_50d": 0,
+      "above_50d_diff": -67,
+      "near_26w": 33,
+      "near_26w_diff": 0,
+      "median_rs": 27,
+      "steam": "Holding"
+    },
+    {
+      "group": "Energy",
+      "watched": false,
+      "verdict": "Mixed",
+      "rank_now": 9,
+      "rank_prev": 9,
+      "total_groups": 9,
+      "above_50d": 33,
+      "above_50d_diff": 0,
+      "near_26w": 0,
+      "near_26w_diff": 0,
+      "median_rs": 10,
+      "steam": "Holding"
+    }
+  ],
+  "stocks": [
+    {
+      "symbol": "LAURUSLABS",
+      "industry": "Pharmaceuticals",
+      "price": 2922.4,
+      "rs": 99,
+      "h52w": true
+    },
+    {
+      "symbol": "DIVISLAB",
+      "industry": "Pharmaceuticals",
+      "price": 12854.0,
+      "rs": 95,
+      "h52w": false
+    },
+    {
+      "symbol": "RAYMOND",
+      "industry": "Textiles",
+      "price": 1096.9,
+      "rs": 90,
+      "h52w": false
+    },
+    {
+      "symbol": "DATAPATTNS",
+      "industry": "Aerospace & Defense",
+      "price": 5231.0,
+      "rs": 86,
+      "h52w": true
+    },
+    {
+      "symbol": "ASTRAMICRO",
+      "industry": "Aerospace & Defense",
+      "price": 1857.6,
+      "rs": 82,
+      "h52w": false
+    },
+    {
+      "symbol": "APLLTD",
+      "industry": "Pharmaceuticals",
+      "price": 1189.1,
+      "rs": 78,
+      "h52w": true
+    },
+    {
+      "symbol": "LUMAXTECH",
+      "industry": "Auto Ancillaries",
+      "price": 2590.0,
+      "rs": 73,
+      "h52w": true
+    },
+    {
+      "symbol": "HAL",
+      "industry": "Aerospace & Defense",
+      "price": 5722.5,
+      "rs": 69,
+      "h52w": false
+    },
+    {
+      "symbol": "ICICIBANK",
+      "industry": "Banks",
+      "price": 1628.0,
+      "rs": 65,
+      "h52w": false
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "industry": "Pharmaceuticals",
+      "price": 2147.6,
+      "rs": 61,
+      "h52w": false
+    },
+    {
+      "symbol": "AXISBANK",
+      "industry": "Banks",
+      "price": 1391.6,
+      "rs": 56,
+      "h52w": false
+    },
+    {
+      "symbol": "SBIN",
+      "industry": "Banks",
+      "price": 1087.8,
+      "rs": 52,
+      "h52w": false
+    },
+    {
+      "symbol": "M&M",
+      "industry": "Auto",
+      "price": 3466.3,
+      "rs": 48,
+      "h52w": false
+    },
+    {
+      "symbol": "TVSMOTOR",
+      "industry": "Auto",
+      "price": 4242.6,
+      "rs": 44,
+      "h52w": false
+    },
+    {
+      "symbol": "HDFCBANK",
+      "industry": "Banks",
+      "price": 856.3,
+      "rs": 39,
+      "h52w": false
+    },
+    {
+      "symbol": "TCS",
+      "industry": "Software Services",
+      "price": 2485.0,
+      "rs": 35,
+      "h52w": false
+    },
+    {
+      "symbol": "BEL",
+      "industry": "Aerospace & Defense",
+      "price": 419.3,
+      "rs": 31,
+      "h52w": false
+    },
+    {
+      "symbol": "HCLTECH",
+      "industry": "Software Services",
+      "price": 1410.3,
+      "rs": 27,
+      "h52w": false
+    },
+    {
+      "symbol": "TRENT",
+      "industry": "Retail",
+      "price": 3202.0,
+      "rs": 22,
+      "h52w": false
+    },
+    {
+      "symbol": "NTPC",
+      "industry": "Energy",
+      "price": 317.9,
+      "rs": 18,
+      "h52w": false
+    },
+    {
+      "symbol": "INFY",
+      "industry": "Software Services",
+      "price": 1094.3,
+      "rs": 14,
+      "h52w": false
+    },
+    {
+      "symbol": "ONGC",
+      "industry": "Energy",
+      "price": 215.7,
+      "rs": 10,
+      "h52w": false
+    },
+    {
+      "symbol": "RELIANCE",
+      "industry": "Energy",
+      "price": 1227.6,
+      "rs": 5,
+      "h52w": false
+    }
+  ]
+}
