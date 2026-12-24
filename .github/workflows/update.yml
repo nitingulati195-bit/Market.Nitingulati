@@ -20,6 +20,6 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data.json
+          git add data.json industries.json
           git commit -m "Update market data" || exit 0
           git push
